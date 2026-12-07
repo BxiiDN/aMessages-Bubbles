@@ -116,6 +116,7 @@ jobs:
             lib/services/rustpush/rustpush_service.dart \
             lib/app/layouts/setup/setup_view.dart \
             lib/app/layouts/setup/pages/rustpush/hw_inp.dart \
+            lib/amb/activation_diagnostics.dart \
             lib/app/layouts/settings/pages/profile/profile_panel.dart \
             lib/app/layouts/settings/pages/system/device_panel.dart \
             lib/app/layouts/settings/pages/misc/about_panel.dart \

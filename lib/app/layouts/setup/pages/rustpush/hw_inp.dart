@@ -26,6 +26,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:bluebubbles/amb/amb_links.dart';
+import 'package:bluebubbles/amb/activation_diagnostics.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:convert/convert.dart';
@@ -194,7 +195,9 @@ class HwInpState extends OptimizedState<HwInp> {
       select(parsed, true);
     } catch (e) {
       lastCheckedCode = "";
-      showSnackbar("Could not reach provider", e.toString());
+      final diag = classifyActivationError(e);
+      Logger.warn("activation (${diag.stage.name}): ${diag.redactedDetail}");
+      showSnackbar(diag.title, diag.message);
       rethrow;
     }
   }

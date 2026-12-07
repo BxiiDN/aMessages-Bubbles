@@ -95,8 +95,14 @@ physically unavailable on an AMD CPU.
 x86_64 `identityservicesd` binary, (b) disassembly/RE to locate the three functions, and
 (c) testing on a real Tahoe machine. None of that exists in this build environment, and
 shipping guessed offsets and calling them working would be a false success — explicitly
-disallowed. Even with the binary, Apple's move to arm64e-only IDS on new macOS means an
-x86_64 Tahoe `identityservicesd` with the needed functions may not exist to target.
+disallowed.
+
+**Correction (2026-12-08):** an earlier draft implied an x86_64 Tahoe `identityservicesd`
+"may not exist." That was wrong and is retracted — see §6. macOS Tahoe 26 **does** support
+several Intel Macs, so an **x86_64** `identityservicesd` exists on Tahoe. The arm64e-only
+limitation is specific to macOS **27**, which drops Intel. So Tahoe x86_64 is **not**
+architecturally ruled out the way 27 is; the real blocker is narrower (no published
+offsets + cannot derive/verify from here + the Hackintosh SMBIOS-identity caveat).
 
 ## 4. Native provider on Android / Windows / Linux — evaluated
 
@@ -146,6 +152,63 @@ A published, tested set of Tahoe **x86_64** `identityservicesd` offsets from the
 the SMBIOS-identity caveat); an official Apple interoperability API; or a regulator-mandated
 validation path. This document should be revisited if any appears.
 
-*Audited 2026-12-08 against: rustpush (`auth.rs`, `macos.rs`, `relay.rs`); beeper and
-lcd1232 `mac-registration-provider` (`nac/nac.go`, `nac/offsets.go`, README);
-pypush/Beeper history; OpenBubbles docs. Sources listed in `RESEARCH_ANDROID_ONLY.md`.*
+## 6. Re-audit 2026-12-08 (new evidence, per request)
+
+Follow-up on four points, with findings that **change** parts of the conclusion above.
+
+**(a) Does macOS Tahoe 26 Intel have an x86_64 `identityservicesd`? Yes.**
+macOS Tahoe 26 is the **last macOS to support Intel Macs**, and still runs on the 2019
+16-inch MacBook Pro, 2019 Mac Pro, 2020 13-inch MacBook Pro and 2020 Intel iMac. Those are
+x86_64 machines, so Tahoe ships an x86_64 `identityservicesd`. The "arm64e-only" note from
+`lcd1232` applies to macOS **27** (Intel-free), not Tahoe 26. **Consequence:** deriving
+x86_64 Tahoe nac offsets is architecturally possible (unlike 27), and an AMD Hackintosh
+(x86_64) could in principle run such a provider. It is still **not implementable from
+here**: no one has published Tahoe offsets, deriving them needs the real Tahoe binary +
+disassembly + testing on a Tahoe machine (none available in this cloud build), and running
+it on a Hackintosh still relies on a fabricated SMBIOS identity (not something this project
+supplies). So: no longer "architecturally impossible," but "unproven and not buildable/
+testable from here," which is a different and narrower blocker.
+
+**(b) Official / legal interoperability path? None for iMessage.**
+The EU designated Apple a DMA gatekeeper for iOS, App Store and Safari, but **iMessage was
+excluded** (ruled not an important business-user gateway), and the EU General Court upheld
+that. Apple's Article 6(7) interoperability request process covers iOS/iPadOS hardware and
+software features — **not iMessage**. Apple's RCS adoption gives cross-platform messaging
+but **not** iMessage (messages stay "green"). So there is no sanctioned API to register an
+Android device for iMessage.
+
+**(c) New native (Android/Windows/Linux) provider projects? None found.**
+A fresh search for a native `nacserv`/validation-data generator for Android or a 2026
+on-device provider returned nothing relevant. The only off-macOS route remains the pypush
+emulation approach (Apple binary + real device identity; blocked since Dec 2023).
+
+**(d) rustpush external-dependency audit (anisette and endpoints).**
+Traced in `apple-private-apis/omnisette` and rustpush. The only non-Apple, non-user
+dependencies at activation are:
+- **Anisette** (Apple Account provisioning, *not* validation data). Default
+  `https://ani.sidestore.io` (SideStore, v3). It can also run **locally** via the
+  `ClearADI` provider, which talks directly to Apple (`gsa.apple.com`) with no third party,
+  or point at a self-hosted `anisette-v3-server`. So anisette is **not** a blocker and can
+  be fully self-hosted. Everything else contacted is Apple's own endpoints
+  (`albert.apple.com`, `gsa.apple.com`, `*.icloud.com`, `init.ess.apple.com`) or the user's
+  own relay. The default `registration-relay.beeper.com` is overridden to the user's relay.
+
+**Net effect on the conclusion:** the single hard blocker is unchanged — validation data
+needs Apple's closed `nac` code over a genuine Apple hardware identity. What changed:
+Tahoe-x86_64 is not architecturally dead (only un-derived and untestable here), there is no
+official API, and the only remaining third-party runtime dependency (anisette) is
+self-hostable. The project stays **experimental**; no activation success is claimed.
+
+**Engineering added this round (no activation claim):** `lib/amb/activation_diagnostics.dart`
+classifies IDS-registration/login failures by stage (provider / validation data / anisette /
+Apple auth / 2FA / IDS / push / rate-limit / Apple-block / network) and **redacts
+credentials** from the detail, wired into the activation screen. Unit-tested and build-
+verified; it does not change what Apple accepts.
+
+---
+
+*Audited 2026-12-08 against: rustpush (`auth.rs`, `macos.rs`, `relay.rs`, `error.rs`);
+`apple-private-apis/omnisette` (anisette); beeper and lcd1232 `mac-registration-provider`
+(`nac/nac.go`, `nac/offsets.go`, README); pypush/Beeper history; OpenBubbles docs; EU DMA
+iMessage decision and Apple Intel-support announcements. Sources also in
+`RESEARCH_ANDROID_ONLY.md`.*

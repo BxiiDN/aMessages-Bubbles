@@ -61,6 +61,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@master
@@ -131,14 +132,25 @@ jobs:
           AMB_KEYSTORE_PASSWORD: ${{ secrets.AMB_KEYSTORE_PASSWORD }}
           AMB_KEY_ALIAS: ${{ secrets.AMB_KEY_ALIAS }}
           AMB_KEY_PASSWORD: ${{ secrets.AMB_KEY_PASSWORD }}
-        run: flutter build apk --release --flavor prod --target-platform android-arm,android-arm64,android-x64
+        # Maven Central sometimes answers 429; retry transient download failures.
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release --flavor prod --target-platform android-arm,android-arm64,android-x64 && exit 0
+            echo "::warning::build attempt $i failed, retrying in 60s"; sleep 60
+          done
+          exit 1
 
       - name: Build ARM64 APK
         env:
           AMB_KEYSTORE_PASSWORD: ${{ secrets.AMB_KEYSTORE_PASSWORD }}
           AMB_KEY_ALIAS: ${{ secrets.AMB_KEY_ALIAS }}
           AMB_KEY_PASSWORD: ${{ secrets.AMB_KEY_PASSWORD }}
-        run: flutter build apk --release --flavor prod --split-per-abi --target-platform android-arm64
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release --flavor prod --split-per-abi --target-platform android-arm64 && exit 0
+            echo "::warning::build attempt $i failed, retrying in 60s"; sleep 60
+          done
+          exit 1
 
       - name: Collect, verify and checksum
         run: |

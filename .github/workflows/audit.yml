@@ -1,0 +1,39 @@
+name: Dependency audit
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'pubspec.lock', 'rust/Cargo.lock', '.gitmodules', 'rustpush', 'telephony_plus', '.github/workflows/audit.yml' ]
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  osv:
+    name: OSV-Scanner (Rust + Dart lockfiles)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+      - name: Install osv-scanner
+        run: go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest
+      - name: Scan lockfiles
+        run: |
+          set +e
+          "$(go env GOPATH)/bin/osv-scanner" scan source --lockfile rust/Cargo.lock --lockfile pubspec.lock --format markdown > osv-report.md
+          code=$?
+          "$(go env GOPATH)/bin/osv-scanner" scan source --lockfile rust/Cargo.lock --lockfile pubspec.lock --format json > osv-report.json
+          echo "osv-scanner exit code: $code (1 = vulnerabilities found)"
+          cat osv-report.md >> "$GITHUB_STEP_SUMMARY"
+          head -c 60000 osv-report.md
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: osv-report
+          path: osv-report.*

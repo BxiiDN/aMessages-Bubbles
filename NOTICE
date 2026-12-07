@@ -1,0 +1,72 @@
+aMessages Bubbles
+Copyright 2026 aMessages Bubbles contributors
+
+This product is a fork of and includes software developed by third parties.
+Their copyright notices and licenses are retained below and in the respective
+source files and submodules.
+
+------------------------------------------------------------------------------
+OpenBubbles app (https://github.com/OpenBubbles/openbubbles-app)
+Forked at commit eed1b6332efbb17adbf5ebfa2263ad770169f75e (2026-04-14).
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Copyright the OpenBubbles contributors.
+
+BlueBubbles app (https://github.com/BlueBubblesApp/bluebubbles-app)
+OpenBubbles is based on BlueBubbles. Licensed under the Apache License 2.0.
+Copyright the BlueBubbles contributors.
+
+Modifications made by aMessages Bubbles are listed in CHANGELOG.md and in the
+git history of this repository.
+
+------------------------------------------------------------------------------
+rustpush (https://github.com/OpenBubbles/rustpush) - git submodule `rustpush`
+Pinned commit a7fab473e7a33325a760635285db2860de8e1cb0, used unmodified.
+Licensed under the Server Side Public License, Version 1 (SSPL-1.0).
+The additional permissions in rustpush's LICENSE.exceptions are granted to
+OpenBubbles only; aMessages Bubbles relies solely on the SSPL-1.0 grant.
+Complete corresponding source is published in this repository and its
+submodules.
+
+rustpush in turn includes or depends on:
+  - apple-private-apis (icloud-auth, omnisette)  MPL-2.0
+  - OpenAbsinthe-Stub                             stub only, no implementation
+  - forks of rustls, rustls-platform-verifier, quinn, rtc   Apache-2.0 / MIT
+  - Apple root certificates (certs/root) and a legacy FairPlay certificate
+    (certs/legacy-fairplay) as distributed by the rustpush project.
+
+------------------------------------------------------------------------------
+telephony_plus (https://github.com/OpenBubbles/telephony_plus) - git submodule
+Pinned commit 5210e940dd92ae371f8c74eaeb552d0704034244, used unmodified.
+Originally written by tneotia for BlueBubbles. NOTE: the repository's LICENSE
+file is a placeholder ("TODO: Add your license here."). It is fetched from its
+public upstream repository at build time and is not re-licensed by this
+project. The included android-smsmms library is by Klinker Apps (Apache-2.0).
+
+------------------------------------------------------------------------------
+Flutter, Dart packages and Rust crates
+Each package in pubspec.lock and rust/Cargo.lock is used under its own license
+(predominantly BSD-3-Clause, MIT, Apache-2.0, MPL-2.0). The in-app
+"About -> View Licenses" page lists the licenses shipped with the APK.
+
+Google ML Kit (on-device smart reply) and Firebase client libraries (used only
+for the optional legacy BlueBubbles-server mode; not initialised by default)
+are distributed by Google under the Android SDK / Google APIs terms.
+
+------------------------------------------------------------------------------
+Interoperability, not bundled
+  - beeper/registration-relay, beeper/mac-registration-provider (AGPL-3.0):
+    run by the user; aMessages Bubbles only speaks the relay's HTTP API.
+  - OpenPigeon (PolyForm Shield 1.0.0, source-available): separately
+    installed app that binds to the Madrid extension host interface.
+
+------------------------------------------------------------------------------
+Logo and icons
+The aMessages Bubbles logo was provided by the project owner. It includes the
+Android robot, which is reproduced or modified from work created and shared by
+Google and used according to terms described in the Creative Commons 3.0
+Attribution License.
+
+Trademarks
+iMessage, FaceTime, iCloud and Apple are trademarks of Apple Inc. Android is a
+trademark of Google LLC. aMessages Bubbles is not affiliated with Apple,
+Google, OpenBubbles, BlueBubbles or Beeper.

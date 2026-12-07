@@ -16,7 +16,7 @@ Rust 1.100.1, Java 21 (Temurin 21.0.13). **No physical Android device, Apple Acc
 Mac or iPhone was available to the build agent.** Device tests are listed with the exact
 steps needed in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
-Last updated: 2026-12-07 (commit `5afa6ed`, CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)).
+Last updated: 2026-12-07 (build evidence from commit `5afa6ed`, CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)).
 
 ## 1. Build, packaging, project rules
 
@@ -132,7 +132,7 @@ Last updated: 2026-12-07 (commit `5afa6ed`, CI run [47815237428](https://github.
 | Credentials not sent to third parties | PASS (code review) | Relay receives only validation requests; webhook uploads removed. |
 | No telemetry | PASS (code review) | See section 1. |
 | Upstream OAuth client / tokens removed | PASS | Found by GitHub push protection; replaced by build-time defines. |
-| Dependency vulnerability audit (`cargo audit`, OSV) | NOT TESTED | Not run yet. |
+| Dependency vulnerability audit (OSV-Scanner on `rust/Cargo.lock` + `pubspec.lock`) | PARTIAL | Workflow `audit.yml`. Upstream lockfiles: **72** known vulnerabilities in 39 packages ([run 47823479311](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47823479311)). After semver-compatible bumps (`openssl` 0.10.82, `tokio` 1.51.6, `rustls` 0.23.48, `rustls-webpki` 0.103.17, `zip` 2.6.1, `bytes`, `rand`, `ring` 0.17.14, `time`, `url`, `serde_json`, `jose`, `shared_preferences_android`): **37** in 22 Rust packages, Dart clean ([run 47831511087](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47831511087)). Remaining fixes need major-version changes inside rustpush/its deps: `zip` 2→9 (2 critical), `reqwest` 0.11 → old `rustls` 0.20/0.21 + `rustls-webpki` 0.101 + `h2` 0.3 + `webpki-roots` 0.25, `ring` 0.16, `cookie` 0.17, `idna` 0.3, `quick-xml` 0.32, `xmas-elf` 0.9, `memmap2` 0.5, plus unmaintained-crate notices (`bincode`, `paste`, `instant`, `proc-macro-error2`, …). |
 | Network-loss / reconnect behaviour | NOT TESTED | |
 | RAM / battery / crash / ANR measurements | NOT TESTED | |
 

@@ -109,7 +109,22 @@ jobs:
           git diff -- pubspec.lock > ci-out/pubspec.lock.diff || true
 
       - name: Static analysis (aMessages Bubbles code)
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/amb test
+        # Project code plus every upstream file changed by aMessages Bubbles.
+        run: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/amb test \
+            lib/main.dart \
+            lib/services/rustpush/rustpush_service.dart \
+            lib/app/layouts/setup/setup_view.dart \
+            lib/app/layouts/setup/pages/rustpush/hw_inp.dart \
+            lib/app/layouts/settings/pages/profile/profile_panel.dart \
+            lib/app/layouts/settings/pages/system/device_panel.dart \
+            lib/app/layouts/settings/pages/misc/about_panel.dart \
+            lib/app/layouts/settings/settings_page.dart \
+            lib/app/layouts/conversation_view/pages/messages_view.dart \
+            lib/app/layouts/conversation_view/widgets/message/popup/message_popup.dart \
+            lib/app/layouts/conversation_view/widgets/message/misc/message_properties.dart \
+            lib/helpers/ui/message_widget_helpers.dart \
+            lib/services/ui/chat/conversation_view_controller.dart
 
       - name: Unit tests
         run: flutter test test/ --reporter expanded

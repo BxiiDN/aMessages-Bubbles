@@ -44,5 +44,7 @@ Only the latest release receives fixes.
   with their consent.
 * The SideStore public anisette server is a third-party dependency for Apple sign-in.
 * `telephony_plus` has no explicit upstream licence (see NOTICE).
-* Dependency vulnerability scanning results are listed in FEATURE_MATRIX.md; no automated
-  `cargo audit` / OSV scan has been completed yet.
+* OSV-Scanner runs weekly and on lockfile changes (`.github/workflows/audit.yml`). 37 known
+  advisories remain in Rust dependencies that need major-version upgrades inside rustpush
+  (notably `zip` 2.x and the `reqwest` 0.11 / old `rustls` chain); details in
+  FEATURE_MATRIX.md §7.

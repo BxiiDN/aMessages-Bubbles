@@ -38,6 +38,11 @@ jobs:
             echo "== cargo update -p $spec"
             cargo update -p "$spec" 2>&1 | tail -n 5 || echo "::warning::could not update $spec"
           done
+          # Advisory fixes that the default resolution did not reach.
+          for pin in tokio@1.51.6 serde_json@1.0.157 time@0.3.47 url@2.5.9; do
+            echo "== cargo update -p ${pin%@*} --precise ${pin#*@}"
+            cargo update -p "${pin%@*}" --precise "${pin#*@}" 2>&1 | tail -n 8 || echo "::warning::could not pin $pin"
+          done
           git diff --stat -- Cargo.lock
       - name: Update Dart packages (compatible versions only)
         run: |

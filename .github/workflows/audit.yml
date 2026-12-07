@@ -1,4 +1,5 @@
 name: Dependency audit
+# Scans the committed lockfiles with OSV (includes RustSec and GitHub advisories).
 
 on:
   push:

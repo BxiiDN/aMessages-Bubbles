@@ -57,6 +57,11 @@ Android (aMessages Bubbles) ──HTTPS──► your relay ◄──WSS── y
           └──────────── iMessage, end-to-end encrypted ───────────► Apple
 ```
 
+> **Can it work with no Apple device at all?** No — not without faking an Apple device,
+> which this project will not do. iMessage registration requires Apple-hardware *validation
+> data*; the full technical reasoning and every alternative evaluated are in
+> [docs/RESEARCH_ANDROID_ONLY.md](docs/RESEARCH_ANDROID_ONLY.md).
+
 Requirements and limits (honest version):
 
 * A real Apple device you control or may use **with permission**, running a registration

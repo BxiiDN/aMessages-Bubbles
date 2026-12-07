@@ -16,7 +16,7 @@ Rust 1.100.1, Java 21 (Temurin 21.0.13). **No physical Android device, Apple Acc
 Mac or iPhone was available to the build agent.** Device tests are listed with the exact
 steps needed in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
-Last updated: 2026-12-07. Final build evidence: commit `fda3fa2`, CI run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937).
+Last updated: 2026-12-08. Release-signed build: run [47910568491](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47910568491). Final build evidence: commit `fda3fa2`, CI run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937).
 
 ## 1. Build, packaging, project rules
 
@@ -25,9 +25,10 @@ Last updated: 2026-12-07. Final build evidence: commit `fda3fa2`, CI run [478340
 | Builds from public source only | AMB | PASS | Final run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937) (commit `fda3fa2`): submodules fetched anonymously over HTTPS; no private repo; no prebuilt-binary download (no cargokit precompiled-binaries config). Earlier runs: #1 failed (submodule links lost in commit, fixed), #3 failed (Maven Central HTTP 429, retry added), #5 failed (Dart import clash from ML Kit change, fixed). |
 | Universal APK (armeabi-v7a, arm64-v8a, x86_64) | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937): 275.2 MB, `native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'`, `librust_lib_bluebubbles.so` present for all three. (452 MB before dropping obsolete ABIs and the full ML Kit bundle.) |
 | ARM64 APK | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937): 104.7 MB, `native-code: 'arm64-v8a'`, versionCode 2001. |
-| APK signature verification (`apksigner verify`) | AMB | PARTIAL | Both APKs: *Verifies* (scheme v2) in run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937), but signed with the CI **debug** key because the release secrets are not configured yet. |
-| SHA256SUMS.txt | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937): `7e01d9d4…223d  aMessages-Bubbles-v1.0.0-arm64.apk`, `8e89b1d4…8623  aMessages-Bubbles-v1.0.0-universal.apk` (debug-signed test build; release-signed hashes will differ). |
-| Release signing with project key | AMB | NOT TESTED | Needs the four `AMB_*` repository secrets (see docs/BUILDING.md). Until then CI signs with the debug key and refuses to publish. |
+| APK signature verification (`apksigner verify`) | AMB | PASS | Release run [47910568491](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47910568491): both APKs *Verifies*, schemes v2 + v3 (v1 not needed for minSdk 26). |
+| SHA256SUMS.txt | AMB | PASS | Release run [47910568491](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47910568491): `4600190c174101d56629ab19135f6e029034b1e790f78866ebe5b94e2cfde428  aMessages-Bubbles-v1.0.0-arm64.apk`, `7892818dfe4570ad65c7f977ac4b78e8d9d6f79f2cf7c075a72ef6ac0efe1f01  aMessages-Bubbles-v1.0.0-universal.apk`. |
+| Release signing with project key | AMB | PASS | Release run [47910568491](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47910568491): signer `CN=aMessages Bubbles, O=BxiiDN`, certificate SHA-256 `c54f4cf9c69be3abfc64fb5a984497b0028d496c715bbc4befc1002d581d2f1b`. Key only in repository secrets. |
+| Draft GitHub Release v1.0.0 | AMB | PASS | Created by run [47910568491](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47910568491) with the three required files (draft, not yet published: device tests pending). |
 | Reproducible build | AMB | PARTIAL | Sources pinned (pubspec.lock, Cargo.lock, submodule commits, Flutter/Java version, dependency-metadata block disabled). Bit-for-bit comparison of two independent builds not done yet. |
 | Static analysis (`flutter analyze`) of project code and all 13 modified upstream Dart files | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937), step 12: no errors. |
 | Unit tests (`flutter test`, 6 tests for relay URL/code handling) | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937), step 13: `+6: All tests passed!`. |

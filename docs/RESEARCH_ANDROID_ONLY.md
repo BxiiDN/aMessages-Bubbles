@@ -105,6 +105,8 @@ hardware root of trust that does not exist on the device. Any future change here
 have to come from Apple (an official API or a regulatory interoperability mandate), not
 from this app.
 
+> **Follow-up (2026-12-08):** a component-level audit of the provider/`nac` mechanism, the Tahoe gap, and native Android/Windows/Linux alternatives is in [VALIDATION_DATA_AUDIT.md](VALIDATION_DATA_AUDIT.md).
+
 ## 5. What this means for aMessages Bubbles
 
 Nothing already built is removed. Everything that does **not** depend on

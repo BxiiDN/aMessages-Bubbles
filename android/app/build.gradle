@@ -89,6 +89,15 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Some dependencies ship native code for obsolete ABIs. aMessages Bubbles
+            // supports arm64-v8a, armeabi-v7a and x86_64 only (Android 8+), so drop
+            // the rest to keep the APK small.
+            excludes += ['lib/mips/**', 'lib/mips64/**', 'lib/armeabi/**', 'lib/x86/**']
+        }
+    }
+
     buildFeatures {
         aidl true
         viewBinding true

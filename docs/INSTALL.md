@@ -19,6 +19,9 @@
 | `aMessages-Bubbles-v1.0.0-arm64.apk` | Almost all phones and tablets from the last ~8 years (ARM64), including Xiaomi Pad 6. Smaller download. |
 | `aMessages-Bubbles-v1.0.0-universal.apk` | Contains ARM64, ARM32 and x86_64 native code. Use for old 32-bit devices, emulators and Chromebooks. |
 
+Stay with the variant you installed first: the arm64 APK has a higher internal version
+code than the universal APK, so switching from arm64 to universal requires uninstalling.
+
 ## Verify the download
 
 ```sh

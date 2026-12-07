@@ -8,6 +8,11 @@ on:
   pull_request:
     paths-ignore: [ '**.md', 'docs/**' ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Create a DRAFT GitHub Release with this tag (e.g. v1.0.0). Requires the AMB_* signing secrets."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -58,8 +63,9 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: "1.100.1"
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Set up Flutter
@@ -149,6 +155,8 @@ jobs:
             "$BT/aapt2" dump badging "$f" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:|^native-code" || true
             unzip -l "$f" | grep -E "lib/.*/librust_lib_bluebubbles.so" || (echo "missing Rust library in $f" && exit 1)
           done
+          echo "== Largest entries in the arm64 APK"
+          unzip -lv "$OUT/aMessages-Bubbles-v${VERSION}-arm64.apk" | sort -k1 -n -r | head -n 25
           (cd $OUT && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
           echo "AMB_VERSION=$VERSION" >> "$GITHUB_ENV"
 
@@ -168,7 +176,7 @@ jobs:
   release:
     name: Draft GitHub Release
     needs: android
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != ''
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -187,8 +195,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${{ github.event.inputs.release_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME}"
           NOTES=$(awk "/^## \[${TAG#v}\]/{flag=1;next}/^## \[/{flag=0}flag" CHANGELOG.md)
           gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
-            --draft --title "aMessages Bubbles $TAG" \
+            --draft --target "$GITHUB_SHA" --title "aMessages Bubbles $TAG" \
             --notes "${NOTES:-See CHANGELOG.md and FEATURE_MATRIX.md}"

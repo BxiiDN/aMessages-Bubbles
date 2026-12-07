@@ -1,0 +1,147 @@
+# Feature matrix and test results
+
+Status legend (per project rules, nothing is marked PASS without evidence):
+
+* **PASS** – tested, with the evidence listed.
+* **FAIL** – tested or required, and not working / not available.
+* **PARTIAL** – some of it works or was verified; details in *Notes*.
+* **NOT TESTED** – code exists (usually inherited unchanged from OpenBubbles) but has not
+  been exercised on a device with an Apple Account by this project yet.
+
+*Implementation* says where the code comes from: **Upstream** (OpenBubbles / rustpush,
+unchanged), **AMB** (added or changed in aMessages Bubbles), **None** (not implemented).
+
+Test environment so far: GitHub Actions `ubuntu-24.04`, Flutter 3.24.0, Dart 3.5,
+Rust 1.100.1, Java 21 (Temurin 21.0.13). **No physical Android device, Apple Account,
+Mac or iPhone was available to the build agent.** Device tests are listed with the exact
+steps needed in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+
+Last updated: 2026-12-07 (commit `5afa6ed`, CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)).
+
+## 1. Build, packaging, project rules
+
+| Item | Impl. | Status | Evidence / notes |
+|---|---|---|---|
+| Builds from public source only | AMB | PASS | CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428): submodules fetched anonymously over HTTPS; no private repo, no prebuilt binary download (no cargokit precompiled-binaries config). |
+| Universal APK (armeabi-v7a, arm64-v8a, x86_64) | AMB | PASS | Built in run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428); contains `librust_lib_bluebubbles.so` for arm64-v8a, armeabi-v7a, x86_64. Size 452 MB before ABI trimming (obsolete ABIs from dependencies are excluded from the next build). |
+| ARM64 APK | AMB | PASS | Built in run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428); `native-code: 'arm64-v8a'`, versionCode 2001, 158 MB. |
+| APK signature verification (`apksigner verify`) | AMB | PARTIAL | `apksigner verify` → *Verifies* (APK Signature Scheme v2) for both APKs in run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428), but signed with the CI **debug** key because the release secrets are not configured yet. |
+| SHA256SUMS.txt | AMB | PASS | Generated in CI step "Collect, verify and checksum". |
+| Release signing with project key | AMB | NOT TESTED | Needs the four `AMB_*` repository secrets (see docs/BUILDING.md). Until then CI signs with the debug key and refuses to publish. |
+| Reproducible build | AMB | PARTIAL | Sources pinned (pubspec.lock, Cargo.lock, submodule commits, Flutter/Java version, dependency-metadata block disabled). Bit-for-bit comparison of two independent builds not done yet. |
+| Static analysis of project code (`flutter analyze lib/amb test`) | AMB | PASS | CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428), step 12. |
+| Unit tests (`flutter test`, 6 tests for relay URL/code handling) | AMB | PASS | CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428), step 13: `+6: All tests passed!`. |
+| Integration / instrumentation / UI tests | None | NOT TESTED | No emulator or device test harness yet. Upstream `test_driver/` not wired up. |
+| No subscription / VIP / ads / IAP | AMB | PASS | Code review + build: `in_app_purchase_android`, billing flows and every `hw.openbubbles.app` call removed; `grep` over `lib/` and `android/` finds no `BillingClient`/`Purchase`/`mixpanel` usage. |
+| No telemetry / trackers | AMB | PASS | Mixpanel and Play Install Referrer removed from pubspec and code; webhook log upload replaced with local share; no analytics/crash SDK in Gradle. |
+| No dependency on OpenBubbles paid hosting | AMB | PASS | Code review: hosted device, ticket, waitlist, refund, restore and code-upload endpoints removed. |
+| No extra aMessages Bubbles account | Upstream | PASS | Code review: only Apple Account sign-in exists. |
+| Root not required | Upstream | PASS (by design) | No root APIs or `su` usage in app code. Not yet confirmed on device. |
+| Upstream licenses and attribution kept | AMB | PASS | LICENSE (Apache-2.0) kept, NOTICE added, submodules unmodified with own licenses. |
+| Fully OSI open source | — | PARTIAL | All code public, but rustpush is SSPL-1.0 (not OSI) and `telephony_plus` has no explicit license. See NOTICE. |
+
+## 2. Activation
+
+| Method | Impl. | Status | Notes |
+|---|---|---|---|
+| Own Mac via self-hosted relay | AMB (+ Upstream rustpush `RelayConfig`) | NOT TESTED | Needs a Mac on a supported macOS version (≤ 14.3) running mac-registration-provider. |
+| Another person's Mac, with permission | AMB | NOT TESTED | Same mechanism; owner shares the relay code. |
+| QR code (`XXXX-…` or `amessages-relay://`) | AMB | PARTIAL | Parsing covered by unit tests (`looksLikeRelayCode`, URL normalisation). Camera scan not tested on device. |
+| iPhone provider | Upstream + AMB | NOT TESTED | Needs jailbroken iPhone with phone-registration-provider. |
+| Free self-hosted mode | AMB | NOT TESTED | Relay + provider documented in docs/SELF_HOSTING.md. |
+| Mac may be turned off after activation | None | FAIL | Requires closed-source OpenAbsinthe. Open path needs provider online at each re-registration. |
+| Activation without any Apple device | None | FAIL | Researched; no legitimate method. Not implemented by design (would bypass Apple validation). |
+| OpenBubbles hardware-info / OABS codes | Removed | FAIL (intended) | Rejected with explanation; the public OpenAbsinthe stub cannot process them. |
+| Apple Account sign-in + 2FA | Upstream | NOT TESTED | Uses SideStore public anisette server (third party). |
+
+## 3. Messaging
+
+| Feature | Impl. | Status | Notes |
+|---|---|---|---|
+| Send / receive iMessage | Upstream | NOT TESTED | |
+| Send via Apple Account e-mail handle | Upstream | NOT TESTED | |
+| Phone-number registration | Upstream | NOT TESTED | Needs iPhone provider. |
+| FaceTime audio | Upstream | NOT TESTED | rustpush `facetime.rs`/`avconference.rs`. |
+| FaceTime video | Upstream | NOT TESTED | |
+| SMS / MMS via relay (forwarding) | Upstream | NOT TESTED | Uses `telephony_plus`. |
+| Group conversations | Upstream | NOT TESTED | |
+| Photos, video, audio, documents, GIF, stickers | Upstream | NOT TESTED | GIF search needs a GIPHY key (empty by default). |
+| Voice messages | Upstream | NOT TESTED | |
+| Tapbacks / emoji reactions | Upstream | NOT TESTED | |
+| Edit message | Upstream | NOT TESTED | |
+| Unsend message | Upstream | NOT TESTED | |
+| Reply (threads) | Upstream | NOT TESTED | |
+| Message effects / animations | Upstream | NOT TESTED | |
+| Typing indicator | Upstream | NOT TESTED | |
+| Read receipts | Upstream | NOT TESTED | |
+| Delivered status | Upstream | NOT TESTED | |
+| Local scheduled messages | Upstream | NOT TESTED | Settings → Scheduling. |
+| Message search | Upstream | NOT TESTED | |
+| Pin / mute / archive | Upstream | NOT TESTED | |
+| Contact sync (Android address book) | Upstream | NOT TESTED | Desktop Google CardDAV needs own OAuth client. |
+| iCloud message history sync | Upstream | NOT TESTED | CloudKit client in rustpush. |
+| Local backup / restore | Upstream | PARTIAL (impl.) / NOT TESTED | Settings and theme backup exist; full message-database backup not implemented. |
+| Real-time notifications | Upstream | NOT TESTED | Persistent APS connection in a foreground service. |
+| Quick reply from notification | Upstream | NOT TESTED | `RemoteInput` in notification code. |
+| Sender identity verification | Upstream | NOT TESTED | Unchanged rustpush behaviour. |
+
+## 4. Integrations
+
+| Feature | Impl. | Status | Notes |
+|---|---|---|---|
+| OpenPigeon (Madrid extension host) | Upstream | NOT TESTED | Host interface kept; OpenPigeon installed separately (not bundled; PolyForm Shield). |
+| Compatible mini games | Upstream | NOT TESTED | Via OpenPigeon / iMessage extensions. |
+| Find My (with location sharing consent) | Upstream | NOT TESTED | |
+| iCloud Shared Albums | Upstream | NOT TESTED | `www.icloud.com/photostream/join` links handled. |
+| Cross-device sync | Upstream | NOT TESTED | Via iCloud/CloudKit. |
+| Multiple separate Apple Accounts | None | FAIL | App supports a single Apple Account per install. |
+| Media quality settings | Upstream | NOT TESTED | |
+| Storage / cache management | Upstream | NOT TESTED | |
+| Self-hosted anisette server | None | FAIL | URL is fixed in rustpush's omnisette dependency; planned. |
+
+## 5. Design and UI
+
+| Feature | Impl. | Status | Notes |
+|---|---|---|---|
+| Name "aMessages Bubbles", unique app ID `io.github.bxiidn.amessagesbubbles` | AMB | PASS | `aapt2 dump badging`: `package: name='io.github.bxiidn.amessagesbubbles' versionName='1.0.0'`, `application-label:'aMessages Bubbles'` (run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)). |
+| Original logo (launcher, adaptive, monochrome, splash) | AMB | PARTIAL | Generated from the provided logo; rendered previews checked; not yet seen on a launcher. |
+| Apple-Messages-inspired UI, blue/green bubbles | Upstream | NOT TESTED | |
+| Light / dark / AMOLED ("OLED Dark") | Upstream | NOT TESTED | |
+| Adaptive phone / tablet layout, split view | Upstream | NOT TESTED | Tablet mode in upstream. |
+| Portrait and landscape | Upstream | NOT TESTED | |
+| Theme / font / text-size settings | Upstream | NOT TESTED | |
+| Indonesian UI language | None | FAIL | Upstream has no localisation framework; UI is English only. Docs are partly bilingual. |
+
+## 6. Compatibility
+
+| Target | Status | Notes |
+|---|---|---|
+| minSdk 26 (Android 8.0) – targetSdk 36 | PARTIAL | Manifest values verified with `aapt2` (compileSdk 36). Not run on any Android version yet. |
+| Android 17 | NOT TESTED | Built against API 36; runs through compatibility behaviour. |
+| ARM64 / ARM32 / x86_64 native libraries | PARTIAL | Rust library present for all three ABIs in the universal APK (run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)). Not executed on hardware. |
+| Xiaomi Pad 6 (HyperOS, SD 870) | NOT TESTED | Priority device for the first manual test pass. |
+| MIUI, One UI, ColorOS, OxygenOS, stock | NOT TESTED | OEM background-restriction tips in docs/INSTALL.md. |
+| Windows / Linux | NOT TESTED | Runners exist upstream; not built by CI. |
+
+## 7. Security and privacy
+
+| Item | Status | Evidence / notes |
+|---|---|---|
+| End-to-end encryption preserved | PASS (code review) | rustpush used unmodified at pinned commit. Runtime not tested. |
+| Credentials in Android Keystore | PASS (code review) | `AndroidNativeKeystore.kt` uses `AndroidKeyStore`; desktop uses a software keystore (not shipped). |
+| Credentials not sent to third parties | PASS (code review) | Relay receives only validation requests; webhook uploads removed. |
+| No telemetry | PASS (code review) | See section 1. |
+| Upstream OAuth client / tokens removed | PASS | Found by GitHub push protection; replaced by build-time defines. |
+| Dependency vulnerability audit (`cargo audit`, OSV) | NOT TESTED | Not run yet. |
+| Network-loss / reconnect behaviour | NOT TESTED | |
+| RAM / battery / crash / ANR measurements | NOT TESTED | |
+
+## Known issues and risks
+
+1. Activation needs a provider on macOS ≤ 14.3 (or a jailbroken iPhone) that stays reachable.
+2. rustpush's activation path signs requests with the legacy FairPlay certificate bundled in
+   the public rustpush repository (upstream design; per-version certificates are not public).
+   aMessages Bubbles adds no certificates of its own.
+3. Apple may block or rate-limit unofficial clients and shared provider identities.
+4. Anisette provisioning depends on SideStore's public server.
+5. `telephony_plus` license is unspecified upstream.

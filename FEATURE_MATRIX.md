@@ -37,7 +37,7 @@ Last updated: 2026-12-08. Release-signed build: run [47910568491](https://github
 | No telemetry / trackers | AMB | PASS | Mixpanel and Play Install Referrer removed from pubspec and code; webhook log upload replaced with local share; no analytics/crash SDK in Gradle. |
 | No dependency on OpenBubbles paid hosting | AMB | PASS | Code review: hosted device, ticket, waitlist, refund, restore and code-upload endpoints removed. |
 | No extra aMessages Bubbles account | Upstream | PASS | Code review: only Apple Account sign-in exists. |
-| Root not required | Upstream | PARTIAL | No root APIs or `su` invocations in app code (grep). Not yet confirmed on a device. |
+| Root not required | Upstream | PASS | Installed and launched on a non-rooted Xiaomi Pad 6 (2026-12-08). |
 | Upstream licenses and attribution kept | AMB | PASS | LICENSE (Apache-2.0) kept, NOTICE added, submodules unmodified with own licenses. |
 | Fully OSI open source | — | PARTIAL | All code public, but rustpush is SSPL-1.0 (not OSI) and `telephony_plus` has no explicit license. See NOTICE. |
 
@@ -120,7 +120,7 @@ Last updated: 2026-12-08. Release-signed build: run [47910568491](https://github
 | minSdk 26 (Android 8.0) – targetSdk 36 | PARTIAL | Manifest values verified with `aapt2` (compileSdk 36). Not run on any Android version yet. |
 | Android 17 | NOT TESTED | Built against API 36; runs through compatibility behaviour. |
 | ARM64 / ARM32 / x86_64 native libraries | PARTIAL | Rust library present for all three ABIs in the universal APK (run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937)). Not executed on hardware. |
-| Xiaomi Pad 6 (HyperOS, SD 870) | NOT TESTED | Priority device for the first manual test pass. |
+| Xiaomi Pad 6 (HyperOS, SD 870) | PARTIAL | 2026-12-08, owner's device: release arm64 APK installs without root, launches, launcher icon and name correct, setup reaches *Activation* (step 5 of 9) in landscape tablet layout with dark theme. Activation not done yet (needs provider). |
 | MIUI, One UI, ColorOS, OxygenOS, stock | NOT TESTED | OEM background-restriction tips in docs/INSTALL.md. |
 | Windows / Linux | NOT TESTED | Runners exist upstream; not built by CI. |
 

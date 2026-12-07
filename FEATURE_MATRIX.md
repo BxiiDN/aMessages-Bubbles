@@ -16,27 +16,27 @@ Rust 1.100.1, Java 21 (Temurin 21.0.13). **No physical Android device, Apple Acc
 Mac or iPhone was available to the build agent.** Device tests are listed with the exact
 steps needed in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
-Last updated: 2026-12-07 (build evidence from commit `5afa6ed`, CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)).
+Last updated: 2026-12-07. Final build evidence: commit `fda3fa2`, CI run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937).
 
 ## 1. Build, packaging, project rules
 
 | Item | Impl. | Status | Evidence / notes |
 |---|---|---|---|
-| Builds from public source only | AMB | PASS | CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428): submodules fetched anonymously over HTTPS; no private repo, no prebuilt binary download (no cargokit precompiled-binaries config). |
-| Universal APK (armeabi-v7a, arm64-v8a, x86_64) | AMB | PASS | Built in run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428); contains `librust_lib_bluebubbles.so` for arm64-v8a, armeabi-v7a, x86_64. Size 452 MB before ABI trimming (obsolete ABIs from dependencies are excluded from the next build). |
-| ARM64 APK | AMB | PASS | Built in run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428); `native-code: 'arm64-v8a'`, versionCode 2001, 158 MB. |
-| APK signature verification (`apksigner verify`) | AMB | PARTIAL | `apksigner verify` → *Verifies* (APK Signature Scheme v2) for both APKs in run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428), but signed with the CI **debug** key because the release secrets are not configured yet. |
-| SHA256SUMS.txt | AMB | PASS | Generated in CI step "Collect, verify and checksum". |
+| Builds from public source only | AMB | PASS | Final run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937) (commit `fda3fa2`): submodules fetched anonymously over HTTPS; no private repo; no prebuilt-binary download (no cargokit precompiled-binaries config). Earlier runs: #1 failed (submodule links lost in commit, fixed), #3 failed (Maven Central HTTP 429, retry added), #5 failed (Dart import clash from ML Kit change, fixed). |
+| Universal APK (armeabi-v7a, arm64-v8a, x86_64) | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937): 275.2 MB, `native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'`, `librust_lib_bluebubbles.so` present for all three. (452 MB before dropping obsolete ABIs and the full ML Kit bundle.) |
+| ARM64 APK | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937): 104.7 MB, `native-code: 'arm64-v8a'`, versionCode 2001. |
+| APK signature verification (`apksigner verify`) | AMB | PARTIAL | Both APKs: *Verifies* (scheme v2) in run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937), but signed with the CI **debug** key because the release secrets are not configured yet. |
+| SHA256SUMS.txt | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937): `7e01d9d4…223d  aMessages-Bubbles-v1.0.0-arm64.apk`, `8e89b1d4…8623  aMessages-Bubbles-v1.0.0-universal.apk` (debug-signed test build; release-signed hashes will differ). |
 | Release signing with project key | AMB | NOT TESTED | Needs the four `AMB_*` repository secrets (see docs/BUILDING.md). Until then CI signs with the debug key and refuses to publish. |
 | Reproducible build | AMB | PARTIAL | Sources pinned (pubspec.lock, Cargo.lock, submodule commits, Flutter/Java version, dependency-metadata block disabled). Bit-for-bit comparison of two independent builds not done yet. |
-| Static analysis of project code (`flutter analyze lib/amb test`) | AMB | PASS | CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428), step 12. |
-| Unit tests (`flutter test`, 6 tests for relay URL/code handling) | AMB | PASS | CI run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428), step 13: `+6: All tests passed!`. |
+| Static analysis (`flutter analyze`) of project code and all 13 modified upstream Dart files | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937), step 12: no errors. |
+| Unit tests (`flutter test`, 6 tests for relay URL/code handling) | AMB | PASS | Run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937), step 13: `+6: All tests passed!`. |
 | Integration / instrumentation / UI tests | None | NOT TESTED | No emulator or device test harness yet. Upstream `test_driver/` not wired up. |
 | No subscription / VIP / ads / IAP | AMB | PASS | Code review + build: `in_app_purchase_android`, billing flows and every `hw.openbubbles.app` call removed; `grep` over `lib/` and `android/` finds no `BillingClient`/`Purchase`/`mixpanel` usage. |
 | No telemetry / trackers | AMB | PASS | Mixpanel and Play Install Referrer removed from pubspec and code; webhook log upload replaced with local share; no analytics/crash SDK in Gradle. |
 | No dependency on OpenBubbles paid hosting | AMB | PASS | Code review: hosted device, ticket, waitlist, refund, restore and code-upload endpoints removed. |
 | No extra aMessages Bubbles account | Upstream | PASS | Code review: only Apple Account sign-in exists. |
-| Root not required | Upstream | PASS (by design) | No root APIs or `su` usage in app code. Not yet confirmed on device. |
+| Root not required | Upstream | PARTIAL | No root APIs or `su` invocations in app code (grep). Not yet confirmed on a device. |
 | Upstream licenses and attribution kept | AMB | PASS | LICENSE (Apache-2.0) kept, NOTICE added, submodules unmodified with own licenses. |
 | Fully OSI open source | — | PARTIAL | All code public, but rustpush is SSPL-1.0 (not OSI) and `telephony_plus` has no explicit license. See NOTICE. |
 
@@ -103,7 +103,7 @@ Last updated: 2026-12-07 (build evidence from commit `5afa6ed`, CI run [47815237
 
 | Feature | Impl. | Status | Notes |
 |---|---|---|---|
-| Name "aMessages Bubbles", unique app ID `io.github.bxiidn.amessagesbubbles` | AMB | PASS | `aapt2 dump badging`: `package: name='io.github.bxiidn.amessagesbubbles' versionName='1.0.0'`, `application-label:'aMessages Bubbles'` (run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)). |
+| Name "aMessages Bubbles", unique app ID `io.github.bxiidn.amessagesbubbles` | AMB | PASS | `aapt2 dump badging`: `package: name='io.github.bxiidn.amessagesbubbles' versionName='1.0.0'`, `application-label:'aMessages Bubbles'` (run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937)). |
 | Original logo (launcher, adaptive, monochrome, splash) | AMB | PARTIAL | Generated from the provided logo; rendered previews checked; not yet seen on a launcher. |
 | Apple-Messages-inspired UI, blue/green bubbles | Upstream | NOT TESTED | |
 | Light / dark / AMOLED ("OLED Dark") | Upstream | NOT TESTED | |
@@ -118,7 +118,7 @@ Last updated: 2026-12-07 (build evidence from commit `5afa6ed`, CI run [47815237
 |---|---|---|
 | minSdk 26 (Android 8.0) – targetSdk 36 | PARTIAL | Manifest values verified with `aapt2` (compileSdk 36). Not run on any Android version yet. |
 | Android 17 | NOT TESTED | Built against API 36; runs through compatibility behaviour. |
-| ARM64 / ARM32 / x86_64 native libraries | PARTIAL | Rust library present for all three ABIs in the universal APK (run [47815237428](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47815237428)). Not executed on hardware. |
+| ARM64 / ARM32 / x86_64 native libraries | PARTIAL | Rust library present for all three ABIs in the universal APK (run [47834072937](https://github.com/BxiiDN/aMessages-Bubbles/actions/runs/47834072937)). Not executed on hardware. |
 | Xiaomi Pad 6 (HyperOS, SD 870) | NOT TESTED | Priority device for the first manual test pass. |
 | MIUI, One UI, ColorOS, OxygenOS, stock | NOT TESTED | OEM background-restriction tips in docs/INSTALL.md. |
 | Windows / Linux | NOT TESTED | Runners exist upstream; not built by CI. |

@@ -94,7 +94,9 @@ dependencies:
   giphy_get: ^3.5.4
   github: ^9.24.0
   google_fonts: ^6.2.1
-  google_ml_kit: ^0.18.0 # mobile only
+  # Only the two ML Kit features the app uses (on-device). The google_ml_kit
+  # meta-package pulled in OCR, translation, face/pose detection etc. (~100 MB).
+  google_mlkit_entity_extraction: ^0.13.1 # mobile only
   google_mlkit_smart_reply: ^0.11.0
   google_sign_in: ^6.2.1
   hand_signature: ^3.0.2

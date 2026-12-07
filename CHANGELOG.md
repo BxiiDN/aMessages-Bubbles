@@ -25,6 +25,12 @@ First release of aMessages Bubbles, forked from OpenBubbles app commit `eed1b63`
   NOTICE, FEATURE_MATRIX.
 
 ### Changed
+- Replaced the `google_ml_kit` meta-package (OCR, translation, face/pose detection, …) with
+  only the two on-device features the app uses (entity extraction, smart reply), cutting
+  the APK size substantially.
+- Native libraries for obsolete ABIs (mips, mips64, armeabi, x86) are no longer packaged.
+- Dependencies with published security advisories bumped to patched semver-compatible
+  versions (see FEATURE_MATRIX.md §7 for what remains).
 - Application ID `io.github.bxiidn.amessagesbubbles`, name "aMessages Bubbles";
   single `prod` flavor; minimum Android 8.0 (API 26).
 - In-app links point to this project's repository and docs; upstream is credited in About.

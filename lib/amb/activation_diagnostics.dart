@@ -75,13 +75,13 @@ String redactSensitive(String input) {
       (m) => '${m.group(1)}=[redacted]');
   // E-mail addresses.
   s = s.replaceAll(RegExp(r'\b[\w.+-]+@[\w-]+\.[\w.-]+\b'), '[email]');
-  // E.164-ish phone numbers.
-  s = s.replaceAll(RegExp(r'\+?\d[\d \-()]{7,}\d'), '[phone]');
-  // Long hex blobs (serials, hashes, ROM/MLB) — before the base64 rule, since a
-  // long pure-hex run also matches the broader base64 character class.
+  // Long hex blobs (serials, hashes, ROM/MLB) — before the base64 and phone
+  // rules, since a long pure-hex run also matches both of those.
   s = s.replaceAll(RegExp(r'\b[0-9a-fA-F]{16,}\b'), '[hex]');
   // Long base64 / base64url blobs (validation data, certs, keys, PET).
   s = s.replaceAll(RegExp(r'[A-Za-z0-9+/_-]{24,}={0,2}'), '[blob]');
+  // E.164-ish phone numbers (after hex, so a long digit run isn't mislabelled).
+  s = s.replaceAll(RegExp(r'\+?\d[\d \-()]{7,}\d'), '[phone]');
   // Apple-style serials (10–14 uppercase alnum) that survived the above.
   s = s.replaceAll(RegExp(r'\b[0-9A-Z]{10,14}\b'), '[serial]');
   return s;
